@@ -1,184 +1,202 @@
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { Check, MessageSquare, AlertCircle, Users, User, Share2 } from 'lucide-react';
-import { EVENT_DETAILS } from '../data';
+import React, { useState, useEffect } from 'react';
+import { MessageSquare, Users, Check, AlertCircle, Phone } from 'lucide-react';
+import { RSVPResponse, Wish } from '../types';
 
-export default function RSVP() {
-  const [name, setName] = useState('');
-  const [attendance, setAttendance] = useState<'yes' | 'no' | ''>('');
-  const [guests, setGuests] = useState(1);
+interface RSVPProps {
+  onRSVPSubmit: (wish: Omit<Wish, 'id' | 'timestamp'>) => void;
+  recipientName: string;
+}
+
+export default function RSVP({ onRSVPSubmit, recipientName }: RSVPProps) {
+  const [name, setName] = useState(recipientName || '');
+  const [attendance, setAttendance] = useState<'attending' | 'not_attending'>('attending');
+  const [guestsCount, setGuestsCount] = useState<number>(1);
   const [message, setMessage] = useState('');
-  const [showError, setShowError] = useState(false);
+  const [relation, setRelation] = useState('Friend');
+  const [submitted, setSubmitted] = useState(false);
 
-  const isFormValid = name.trim() !== '' && attendance !== '';
+  // Sync with recipient name when it loads or changes
+  useEffect(() => {
+    if (recipientName) {
+      setName(recipientName);
+    }
+  }, [recipientName]);
 
-  const getWhatsAppLink = () => {
-    if (!isFormValid) return '#';
-    
-    const statusText = attendance === 'yes' ? 'Hadir ✅' : 'Berhalangan Hadir ❌';
-    const guestsText = attendance === 'yes' ? `membawa ${guests} orang` : '';
-    const notesText = message.trim() ? `\nPesan: "${message}"` : '';
-    
-    const text = `Halo Bapak Djanaka & Ibu Ernarytha, saya ingin mengonfirmasi kehadiran saya untuk acara Pernikahan Emas:\n\nNama: ${name}\nStatus: ${statusText} ${guestsText}${notesText}\n\nTerima kasih!`;
-    
-    return `https://wa.me/${EVENT_DETAILS.ceremony.whatsappNumber}?text=${encodeURIComponent(text)}`;
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+
+    // Submit to local Guestbook list
+    onRSVPSubmit({
+      name: name.trim(),
+      relation,
+      message: message.trim() || 'Selamat Ulang Tahun Pernikahan Emas ke-50! Semoga sehat dan bahagia selalu.',
+      attendance: attendance === 'attending' ? 'attending' : 'not_attending',
+      guestsCount: attendance === 'attending' ? guestsCount : 0,
+      hidden: false,
+    });
+
+    setSubmitted(true);
+    setTimeout(() => setSubmitted(false), 5000);
+
+    // Trigger WhatsApp redirect
+    handleWhatsAppRedirect();
+
+    // Clear message input after submission
+    setMessage('');
   };
 
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!isFormValid) {
-      e.preventDefault();
-      setShowError(true);
-      setTimeout(() => setShowError(false), 3000);
-    }
+  const handleWhatsAppRedirect = () => {
+    if (!name.trim()) return;
+
+    const attendText = attendance === 'attending' 
+      ? `akan HADIR dengan jumlah ${guestsCount} orang` 
+      : 'TIDAK DAPAT HADIR';
+
+    const textTemplate = `Halo Djanaka & Ernarytha, saya *${name.trim()}* (${relation}) ingin konfirmasi kehadiran untuk Acara Syukuran Pernikahan Emas ke-50.\n\nStatus: *${attendText}*\n\nUcapan Doa: "${message.trim() || 'Selamat Ulang Tahun Pernikahan yang ke-50! Semoga terus bahagia & selalu dalam lindungan-Nya.'}"\n\nTerima kasih.`;
+
+    const encodedText = encodeURIComponent(textTemplate);
+    const whatsappUrl = `https://wa.me/628119930094?text=${encodedText}`;
+    
+    window.open(whatsappUrl, '_blank');
   };
 
   return (
-    <section id="rsvp" className="py-24 px-6 bg-brand-parchment relative overflow-hidden">
-      {/* RSVP Translucent Background Batik */}
-      <div 
-        className="absolute top-0 right-0 w-[240px] h-[240px] opacity-[0.07] pointer-events-none select-none z-0 translate-x-1/4 -translate-y-1/4 bg-no-repeat bg-contain"
-        style={{ 
-          backgroundImage: `url('https://lh3.googleusercontent.com/aida-public/AB6AXuBUtFhT9ydHxyM6pi-3nC3yDfSVx9gffk6DeobsMu5j9oDTufabvnr-QlUDdOztnqtZDasTvEZZdNJD8VgaPxQtnBGoWbMO3yfWzI8vIDzUyRf-pJzjB3uvAX8GaHS0K__LMKxyoNHPQFzxPFrGiCrzMEcdb9axiR4O0XgO6XAy6peZPrrEcwd0SUplNTTonWDdpWxAr-uKlCrVdr8mGJv4WdYRghJGDhzZkFpR22Fsk4MxcTB1Xlx_')` 
-        }}
-        aria-hidden="true"
-      />
-
-      <div className="max-w-xl mx-auto space-y-10 relative z-10 text-center">
-        <div className="space-y-3">
-          <span className="font-sans text-xs md:text-sm font-semibold text-brand-primary tracking-[0.2em] uppercase">
-            KONFIRMASI KEHADIRAN
-          </span>
-          <h2 className="font-serif text-4xl md:text-5xl text-brand-primary font-medium">
+    <section id="rsvp" className="py-20 px-6 bg-[#faebde]/20 relative">
+      <div className="max-w-xl mx-auto">
+        <div className="relative z-10 bg-white/80 backdrop-blur-md border border-[#faebde] rounded-3xl p-8 md:p-10 shadow-xl shadow-[#855300]/5 text-center">
+          <h2 className="font-serif text-3xl md:text-4xl text-[#855300] mb-4">
             We would be honored by your presence
           </h2>
-          <p className="text-sm md:text-base text-brand-secondary max-w-sm mx-auto leading-relaxed">
-            Harap konfirmasi kehadiran Anda dengan mengisi formulir di bawah ini dan kirimkan via WhatsApp.
+          
+          <p className="font-sans text-sm md:text-base text-[#524435]/80 max-w-sm mx-auto mb-8 leading-relaxed">
+            Please confirm your attendance by completing the RSVP form below. You can also send the confirmation directly via WhatsApp.
           </p>
-          <div className="w-16 h-[2px] bg-brand-gold/50 mx-auto"></div>
-        </div>
 
-        {/* Interactive RSVP Form */}
-        <div className="bg-brand-surface-low border border-brand-primary/15 rounded-2xl p-6 md:p-8 text-left space-y-5 shadow-sm">
-          {/* Name Field */}
-          <div className="space-y-2">
-            <label htmlFor="rsvp-name" className="text-xs font-bold font-sans uppercase tracking-wider text-brand-on-surface flex items-center gap-1.5">
-              <User size={14} className="text-brand-gold" />
-              Nama Lengkap <span className="text-red-500">*</span>
-            </label>
-            <input 
-              id="rsvp-name"
-              type="text" 
-              placeholder="Contoh: Bapak Kurnia & Keluarga"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full bg-brand-parchment border border-brand-outline/25 focus:border-brand-primary focus:ring-1 focus:ring-brand-primary rounded-xl px-4 py-3 text-sm text-brand-on-surface outline-none transition-all placeholder:text-brand-outline/60"
-            />
-          </div>
-
-          {/* Attendance Buttons */}
-          <div className="space-y-2">
-            <span className="text-xs font-bold font-sans uppercase tracking-wider text-brand-on-surface flex items-center gap-1.5">
-              <Check size={14} className="text-brand-gold" />
-              Konfirmasi Kehadiran <span className="text-red-500">*</span>
-            </span>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <button
-                type="button"
-                onClick={() => setAttendance('yes')}
-                className={`py-3.5 px-4 rounded-xl text-xs font-bold tracking-wider uppercase border transition-all flex flex-col items-center justify-center gap-1.5 cursor-pointer ${
-                  attendance === 'yes'
-                    ? 'bg-brand-primary/10 border-brand-primary text-brand-primary shadow-sm'
-                    : 'bg-brand-parchment border-brand-outline/25 text-brand-secondary hover:border-brand-primary/40'
-                }`}
-              >
-                <span className="text-sm">Hadir</span>
-                <span className="text-[10px] opacity-75">I will attend</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setAttendance('no')}
-                className={`py-3.5 px-4 rounded-xl text-xs font-bold tracking-wider uppercase border transition-all flex flex-col items-center justify-center gap-1.5 cursor-pointer ${
-                  attendance === 'no'
-                    ? 'bg-brand-primary/10 border-brand-primary text-brand-primary shadow-sm'
-                    : 'bg-brand-parchment border-brand-outline/25 text-brand-secondary hover:border-brand-primary/40'
-                }`}
-              >
-                <span className="text-sm">Berhalangan</span>
-                <span className="text-[10px] opacity-75">Cannot attend</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Guest Count (Conditional on 'yes') */}
-          {attendance === 'yes' && (
-            <motion.div 
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              className="space-y-2 overflow-hidden"
-            >
-              <label htmlFor="rsvp-guests" className="text-xs font-bold font-sans uppercase tracking-wider text-brand-on-surface flex items-center gap-1.5">
-                <Users size={14} className="text-brand-gold" />
-                Jumlah Tamu
+          <form onSubmit={handleSubmit} className="text-left space-y-5">
+            {/* Guest Name */}
+            <div>
+              <label className="block font-sans text-xs font-bold text-[#855300] uppercase tracking-wider mb-2">
+                Nama Tamu (Guest Name)
               </label>
-              <select 
-                id="rsvp-guests"
-                value={guests}
-                onChange={(e) => setGuests(Number(e.target.value))}
-                className="w-full bg-brand-parchment border border-brand-outline/25 focus:border-brand-primary rounded-xl px-4 py-3 text-sm text-brand-on-surface outline-none cursor-pointer"
+              <input
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Masukkan nama lengkap Anda"
+                className="w-full bg-white border border-[#d8c3ae] focus:border-[#855300] focus:ring-1 focus:ring-[#855300] rounded-xl px-4 py-3 text-sm text-[#211a12] outline-none transition-all"
+              />
+            </div>
+
+            {/* Hubungan (Relation) */}
+            <div>
+              <label className="block font-sans text-xs font-bold text-[#855300] uppercase tracking-wider mb-2">
+                Hubungan (Relation)
+              </label>
+              <select
+                value={relation}
+                onChange={(e) => setRelation(e.target.value)}
+                className="w-full bg-white border border-[#d8c3ae] focus:border-[#855300] focus:ring-1 focus:ring-[#855300] rounded-xl px-4 py-3 text-sm text-[#211a12] outline-none transition-all"
               >
-                {[1, 2, 3, 4, 5, 6].map((num) => (
-                  <option key={num} value={num}>{num} Orang</option>
-                ))}
+                <option value="Keluarga">Keluarga (Family)</option>
+                <option value="Sahabat">Sahabat (Best Friend)</option>
+                <option value="Teman Kerja">Teman Kerja (Colleague)</option>
+                <option value="Kerabat">Kerabat (Relative)</option>
+                <option value="Tetangga">Tetangga (Neighbor)</option>
               </select>
-            </motion.div>
-          )}
+            </div>
 
-          {/* Short Note */}
-          <div className="space-y-2">
-            <label htmlFor="rsvp-message" className="text-xs font-bold font-sans uppercase tracking-wider text-brand-on-surface flex items-center gap-1.5">
-              <MessageSquare size={14} className="text-brand-gold" />
-              Pesan atau Ucapan (Opsional)
-            </label>
-            <textarea 
-              id="rsvp-message"
-              placeholder="Tulis ucapan selamat atau catatan untuk kami di sini..."
-              value={message}
-              rows={3}
-              onChange={(e) => setMessage(e.target.value)}
-              className="w-full bg-brand-parchment border border-brand-outline/25 focus:border-brand-primary focus:ring-1 focus:ring-brand-primary rounded-xl px-4 py-3 text-sm text-brand-on-surface outline-none transition-all placeholder:text-brand-outline/60 resize-none"
-            />
-          </div>
+            {/* Attendance Cards */}
+            <div>
+              <label className="block font-sans text-xs font-bold text-[#855300] uppercase tracking-wider mb-2">
+                Konfirmasi Kehadiran
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setAttendance('attending')}
+                  className={`flex flex-col items-center justify-center p-4 rounded-2xl border transition-all cursor-pointer ${
+                    attendance === 'attending'
+                      ? 'border-[#855300] bg-[#faebde]/30 text-[#855300] font-bold shadow-sm'
+                      : 'border-[#d8c3ae]/50 bg-white text-[#524435]/70 hover:border-[#d8c3ae]'
+                  }`}
+                >
+                  <Users className="w-5 h-5 mb-1.5" />
+                  <span className="text-xs">Hadir (Attending)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAttendance('not_attending')}
+                  className={`flex flex-col items-center justify-center p-4 rounded-2xl border transition-all cursor-pointer ${
+                    attendance === 'not_attending'
+                      ? 'border-[#855300] bg-[#faebde]/30 text-[#855300] font-bold shadow-sm'
+                      : 'border-[#d8c3ae]/50 bg-white text-[#524435]/70 hover:border-[#d8c3ae]'
+                  }`}
+                >
+                  <AlertCircle className="w-5 h-5 mb-1.5" />
+                  <span className="text-xs">Berhalangan (Absent)</span>
+                </button>
+              </div>
+            </div>
 
-          {/* Form Warning/Error feedback */}
-          {showError && (
-            <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-500 text-xs flex items-center gap-2">
-              <AlertCircle size={14} className="shrink-0" />
-              <span>Harap masukkan Nama dan pilih Status Kehadiran terlebih dahulu.</span>
+            {/* Number of Guests (Only show if attending) */}
+            {attendance === 'attending' && (
+              <div className="animate-fade-in">
+                <label className="block font-sans text-xs font-bold text-[#855300] uppercase tracking-wider mb-2">
+                  Jumlah Tamu
+                </label>
+                <select
+                  value={guestsCount}
+                  onChange={(e) => setGuestsCount(Number(e.target.value))}
+                  className="w-full bg-white border border-[#d8c3ae] focus:border-[#855300] focus:ring-1 focus:ring-[#855300] rounded-xl px-4 py-3 text-sm text-[#211a12] outline-none transition-all"
+                >
+                  <option value={1}>1 Orang (Just me)</option>
+                  <option value={2}>2 Orang (Me & Companion)</option>
+                  <option value={3}>3 Orang (Family)</option>
+                  <option value={4}>4 Orang (Family)</option>
+                </select>
+              </div>
+            )}
+
+            {/* Wishes/Ucapan */}
+            <div>
+              <label className="block font-sans text-xs font-bold text-[#855300] uppercase tracking-wider mb-2">
+                Ucapan & Doa (Wishes)
+              </label>
+              <textarea
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Tulis ucapan selamat & doa restu Anda di sini..."
+                rows={4}
+                className="w-full bg-white border border-[#d8c3ae] focus:border-[#855300] focus:ring-1 focus:ring-[#855300] rounded-xl px-4 py-3 text-sm text-[#211a12] outline-none transition-all resize-none"
+              ></textarea>
+            </div>
+
+            {/* Buttons */}
+            <div className="pt-3">
+              <button
+                type="submit"
+                className="w-full bg-[#25D366] text-white py-3.5 px-6 rounded-full font-sans font-bold text-sm hover:bg-[#20ba56] active:scale-95 transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
+              >
+                <Phone className="w-4 h-4" />
+                RSVP via WhatsApp
+              </button>
+            </div>
+          </form>
+
+          {/* Toast / Status banner */}
+          {submitted && (
+            <div className="mt-6 p-3.5 bg-green-50 border border-green-200 rounded-xl text-green-800 text-xs flex items-center gap-2 justify-center animate-fade-in">
+              <Check className="w-4 h-4 text-green-600 shrink-0" />
+              <span>Terima kasih! RSVP Anda telah disimpan dalam daftar Ucapan.</span>
             </div>
           )}
 
-          {/* Primary Action Button Link */}
-          <div className="pt-2">
-            <a 
-              href={getWhatsAppLink()} 
-              target={isFormValid ? "_blank" : undefined}
-              rel={isFormValid ? "noopener noreferrer" : undefined}
-              onClick={handleLinkClick}
-              className={`gold-button-gradient text-brand-parchment rounded-full py-4 px-6 font-sans font-bold tracking-wider uppercase text-xs shadow-lg shadow-brand-primary/10 flex items-center justify-center gap-2 hover:shadow-xl hover:brightness-105 active:scale-98 transition-all w-full text-center ${
-                !isFormValid ? 'opacity-80' : ''
-              }`}
-            >
-              <Share2 size={16} />
-              RSVP via WhatsApp
-            </a>
-          </div>
+          <p className="text-xs text-[#524435]/70 italic mt-6">
+            Click the button above to confirm your attendance and leave a blessing message.
+          </p>
         </div>
-
-        <p className="text-xs text-brand-secondary italic max-w-xs mx-auto leading-relaxed">
-          Klik tombol di atas untuk membuka WhatsApp dan mengirimkan konfirmasi kehadiran secara otomatis.
-        </p>
       </div>
     </section>
   );

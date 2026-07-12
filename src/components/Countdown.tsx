@@ -1,94 +1,94 @@
-import { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
+import React, { useState, useEffect } from 'react';
 import { Heart } from 'lucide-react';
-import { EVENT_DETAILS } from '../data';
+import { TimeLeft } from '../types';
 
 export default function Countdown() {
-  const [timeLeft, setTimeLeft] = useState({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0,
-    isOver: false,
-  });
+  const targetDate = new Date('2026-08-08T11:00:00+07:00').getTime(); // WIB (UTC+7)
+  
+  const calculateTimeLeft = (): TimeLeft => {
+    const now = new Date().getTime();
+    const difference = targetDate - now;
+    
+    let timeLeft: TimeLeft = { days: 0, hours: 0, minutes: 0, seconds: 0 };
+    
+    if (difference > 0) {
+      timeLeft = {
+        days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((difference / 1000 / 60) % 60),
+        seconds: Math.floor((difference / 1000) % 60),
+      };
+    }
+    return timeLeft;
+  };
+
+  const [timeLeft, setTimeLeft] = useState<TimeLeft>(calculateTimeLeft());
 
   useEffect(() => {
-    const targetDate = new Date(EVENT_DETAILS.couple.targetDate).getTime();
+    const timer = setInterval(() => {
+      setTimeLeft(calculateTimeLeft());
+    }, 1000);
 
-    const calculateTime = () => {
-      const now = new Date().getTime();
-      const difference = targetDate - now;
-
-      if (difference <= 0) {
-        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isOver: true });
-        return;
-      }
-
-      const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
-
-      setTimeLeft({ days, hours, minutes, seconds, isOver: false });
-    };
-
-    calculateTime();
-    const interval = setInterval(calculateTime, 1000);
-
-    return () => clearInterval(interval);
+    return () => clearInterval(timer);
   }, []);
 
-  const timeBlocks = [
-    { label: 'Days', value: timeLeft.days },
-    { label: 'Hours', value: timeLeft.hours },
-    { label: 'Minutes', value: timeLeft.minutes },
-    { label: 'Seconds', value: timeLeft.seconds },
-  ];
-
   return (
-    <section id="countdown" className="py-20 px-6 text-center relative overflow-hidden bg-brand-parchment">
-      {/* Decorative center accent */}
-      <div className="max-w-2xl mx-auto space-y-4">
-        <h2 className="font-serif text-2xl md:text-3xl text-brand-primary font-medium">
+    <section className="py-20 px-6 text-center relative overflow-hidden bg-[#fff8f4]">
+      {/* Soft circular background glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-[#faebde]/40 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div className="relative z-10 max-w-xl mx-auto">
+        <h2 className="font-serif text-3xl md:text-4xl text-[#855300] mb-3">
           Countdown to Our Special Day
         </h2>
         
-        <div className="flex justify-center items-center gap-4 py-2">
-          <div className="w-16 h-[1px] bg-brand-outline/30"></div>
-          <Heart size={14} className="fill-brand-gold text-brand-gold animate-pulse" />
-          <div className="w-16 h-[1px] bg-brand-outline/30"></div>
+        <div className="flex justify-center items-center mb-8">
+          <div className="w-16 h-[1px] bg-[#d8c3ae]"></div>
+          <Heart className="mx-4 text-[#855300] w-4 h-4 fill-[#855300]" />
+          <div className="w-16 h-[1px] bg-[#d8c3ae]"></div>
         </div>
 
-        {timeLeft.isOver ? (
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="p-6 rounded-2xl bg-brand-surface-high border border-brand-primary/10 max-w-md mx-auto"
-          >
-            <p className="font-serif text-xl font-bold text-brand-primary mb-2">Hari Istimewa Telah Tiba!</p>
-            <p className="text-sm text-brand-secondary">Selamat merayakan 50 tahun pernikahan emas Bapak Djanaka &amp; Ibu Ernarytha!</p>
-          </motion.div>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-lg mx-auto pt-4">
-            {timeBlocks.map((block, idx) => (
-              <motion.div 
-                key={block.label}
-                initial={{ opacity: 0, y: 15 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.1, duration: 0.5 }}
-                className="bg-brand-surface-low border border-brand-primary/10 rounded-xl p-4 shadow-sm hover:border-brand-primary/30 transition-all group"
-              >
-                <span className="block font-serif text-3xl md:text-4xl text-brand-primary font-bold tracking-tight group-hover:scale-105 transition-transform">
-                  {String(block.value).padStart(2, '0')}
-                </span>
-                <span className="font-sans text-xs md:text-sm text-brand-secondary font-medium uppercase tracking-widest mt-1 block">
-                  {block.label}
-                </span>
-              </motion.div>
-            ))}
+        <div className="grid grid-cols-4 gap-3 md:gap-4 max-w-md mx-auto">
+          {/* Days */}
+          <div className="bg-white/80 backdrop-blur-sm border border-[#855300]/15 rounded-2xl p-3 md:p-4 shadow-md transition-all duration-300 hover:scale-[1.03]">
+            <span className="block font-serif text-3xl md:text-4xl font-bold text-[#855300]">
+              {String(timeLeft.days).padStart(2, '0')}
+            </span>
+            <span className="font-sans text-[11px] md:text-xs font-semibold text-[#524435]/70 tracking-wider">
+              Days
+            </span>
           </div>
-        )}
+
+          {/* Hours */}
+          <div className="bg-white/80 backdrop-blur-sm border border-[#855300]/15 rounded-2xl p-3 md:p-4 shadow-md transition-all duration-300 hover:scale-[1.03]">
+            <span className="block font-serif text-3xl md:text-4xl font-bold text-[#855300]">
+              {String(timeLeft.hours).padStart(2, '0')}
+            </span>
+            <span className="font-sans text-[11px] md:text-xs font-semibold text-[#524435]/70 tracking-wider">
+              Hours
+            </span>
+          </div>
+
+          {/* Minutes */}
+          <div className="bg-white/80 backdrop-blur-sm border border-[#855300]/15 rounded-2xl p-3 md:p-4 shadow-md transition-all duration-300 hover:scale-[1.03]">
+            <span className="block font-serif text-3xl md:text-4xl font-bold text-[#855300]">
+              {String(timeLeft.minutes).padStart(2, '0')}
+            </span>
+            <span className="font-sans text-[11px] md:text-xs font-semibold text-[#524435]/70 tracking-wider">
+              Minutes
+            </span>
+          </div>
+
+          {/* Seconds */}
+          <div className="bg-white/80 backdrop-blur-sm border border-[#855300]/15 rounded-2xl p-3 md:p-4 shadow-md transition-all duration-300 hover:scale-[1.03]">
+            <span className="block font-serif text-3xl md:text-4xl font-bold text-[#855300]">
+              {String(timeLeft.seconds).padStart(2, '0')}
+            </span>
+            <span className="font-sans text-[11px] md:text-xs font-semibold text-[#524435]/70 tracking-wider">
+              Seconds
+            </span>
+          </div>
+        </div>
       </div>
     </section>
   );

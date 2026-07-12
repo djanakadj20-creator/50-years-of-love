@@ -1,6 +1,6 @@
 {
   "name": "50 Years of Love",
-  "description": "A beautifully crafted 50th golden wedding anniversary digital invitation for Djanaka and Ernarytha, featuring an interactive countdown, event details with map, RSVP via WhatsApp, and a custom guestbook for warm wishes.",
+  "description": "Djanaka & Ernarytha 50th Wedding Anniversary Invitation",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -1,68 +1,57 @@
-@import url('https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Work+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Work+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Libre Caslon Text", Georgia, serif;
-  --font-sans: "Work Sans", system-ui, -apple-system, sans-serif;
+  --color-primary: #855300;
+  --color-secondary: #605f55;
+  --color-background: #fff8f4;
+  --color-on-surface: #211a12;
+  --color-on-surface-variant: #524435;
+  --color-surface-container: #faebde;
+  --color-surface-container-high: #f4e6d8;
+  --color-surface-container-low: #fff1e5;
+  --color-surface: #fff8f4;
+  --color-outline: #857462;
+  --color-outline-variant: #d8c3ae;
   
-  --color-brand-primary: #855300;
-  --color-brand-secondary: #605f55;
-  --color-brand-gold: #d48806;
-  --color-brand-lightgold: #ffb95f;
-  --color-brand-parchment: #fff8f4;
-  --color-brand-surface-low: #fff1e5;
-  --color-brand-surface-container: #faebde;
-  --color-brand-surface-high: #f4e6d8;
-  --color-brand-outline: #857462;
-  --color-brand-on-surface: #211a12;
+  --font-serif: "Libre Caslon Text", Georgia, serif;
+  --font-sans: "Work Sans", system-ui, sans-serif;
 }
 
-.parchment-bg {
-  background-color: #fff8f4;
-  background-image: url("https://www.transparenttextures.com/patterns/p6.png");
-  background-repeat: repeat;
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-on-surface);
+    font-family: var(--font-sans);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-float {
+  animation: float 2.5s ease-in-out infinite;
 }
 
 .gold-gradient-text {
-  background: linear-gradient(135deg, #d48806 0%, #ffb95f 50%, #855300 100%);
+  background: linear-gradient(135deg, #a17c30 0%, #d8b257 50%, #855300 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .gold-button-gradient {
-  background: linear-gradient(135deg, #d48806 0%, #ffb95f 100%);
+  background: linear-gradient(135deg, #a17c30 0%, #d8b257 50%, #855300 100%);
+  transition: all 0.3s ease;
 }
 
-.batik-mask-corner {
-  position: absolute;
-  width: 180px;
-  height: 180px;
-  pointer-events: none;
-  z-index: 10;
+.gold-button-gradient:hover {
+  background: linear-gradient(135deg, #855300 0%, #d8b257 50%, #a17c30 100%);
+  box-shadow: 0 4px 15px rgba(133, 83, 0, 0.4);
 }
 
-.frame-ornament {
-  border: 1px solid rgba(133, 83, 0, 0.3);
-  padding: 12px;
-  position: relative;
-}
-
-.frame-ornament::before, .frame-ornament::after {
-  content: '';
-  position: absolute;
-  width: 40px;
-  height: 40px;
-  border: 2px solid #855300;
-}
-
-.frame-ornament::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
-.frame-ornament::after { bottom: -2px; right: -2px; border-left: 0; border-top: 0; }
-
-@keyframes float {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-  100% { transform: translateY(0px); }
-}
-.animate-float {
-  animation: float 4s ease-in-out infinite;
-}

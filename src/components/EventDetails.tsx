@@ -1,224 +1,148 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Calendar, Clock, MapPin, Map, X, CalendarPlus, Share2, Check } from 'lucide-react';
-import { EVENT_DETAILS } from '../data';
+import React, { useState } from 'react';
+import { Calendar, Clock, MapPin, ExternalLink, Map, Copy, Check } from 'lucide-react';
 
 export default function EventDetails() {
-  const { ceremony } = EVENT_DETAILS;
-  const [isMapOpen, setIsMapOpen] = useState(false);
-  const [isCopied, setIsCopied] = useState(false);
+  const [showMap, setShowMap] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  // Generate Google Calendar Link
-  const getGoogleCalendarUrl = () => {
-    const title = encodeURIComponent('Pernikahan Emas 50 Tahun - Djanaka & Ernarytha');
-    const dates = '20260808T030000Z/20260808T100000Z'; // UTC equivalents of 10.00 AM to 5.00 PM GMT+7
-    const details = encodeURIComponent('Acara Peringatan & Syukuran Ulang Tahun Pernikahan ke-50 (Golden Wedding Anniversary) Bapak Djanaka A.D. & Ibu Ernarytha.');
-    const location = encodeURIComponent('Gedung Harmoni Abadi, Jl. Bahagia No. 50, Bandung');
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`;
-  };
+  const mapQuery = "Bumi Sangkuriang, Jl. Kiputih No. 24, Bandung";
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+  const mapEmbedUrl = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3961.0536417757913!2d107.60455517587428!3d-6.884190867360216!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e68e6584285df69%3A0xe54d852a46c303f!2sBumi%20Sangkuriang!5e0!3m2!1sen!2sid!4v1700000000000!5m2!1sen!2sid";
 
-  // Generate Yahoo Calendar Link or general ICS content
-  const handleDownloadICS = () => {
-    const icsContent = 
-      "BEGIN:VCALENDAR\n" +
-      "VERSION:2.0\n" +
-      "BEGIN:VEVENT\n" +
-      "SUMMARY:Pernikahan Emas 50 Tahun - Djanaka & Ernarytha\n" +
-      "LOCATION:Gedung Harmoni Abadi, Jl. Bahagia No. 50, Bandung\n" +
-      "DESCRIPTION:Acara Peringatan & Syukuran Ulang Tahun Pernikahan ke-50 (Golden Wedding Anniversary) Bapak Djanaka A.D. & Ibu Ernarytha.\n" +
-      "DTSTART:20260808T100000\n" +
-      "DTEND:20260808T170000\n" +
-      "END:VEVENT\n" +
-      "END:VCALENDAR";
+  const googleCalendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Golden Wedding Anniversary (50 Years of Love) - Djanaka & Ernarytha')}&dates=20260808T040000Z/20260808T070000Z&details=${encodeURIComponent('Syukuran & Peringatan Ulang Tahun Pernikahan Emas ke-50 Djanaka A.D. & Ernarytha')}&location=${encodeURIComponent('Bumi Sangkuriang, Jl. Kiputih No. 24, Bandung')}`;
 
-    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = 'anniversary-djanaka-ernarytha.ics';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  const handleCopyAddress = () => {
-    navigator.clipboard.writeText(ceremony.address);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2000);
+  const copyAddress = () => {
+    navigator.clipboard.writeText("Bumi Sangkuriang, Jl. Kiputih No. 24, Ciumbuleuit, Bandung");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <section id="event" className="py-24 px-6 bg-brand-surface-low relative">
-      <div className="max-w-4xl mx-auto text-center space-y-12">
-        <div className="space-y-3">
-          <span className="font-sans text-xs md:text-sm font-semibold text-brand-primary tracking-[0.2em] uppercase">
-            INFORMASI ACARA
-          </span>
-          <h2 className="font-serif text-4xl md:text-5xl text-brand-primary font-medium">Event Details</h2>
-          <div className="w-16 h-[2px] bg-brand-gold/50 mx-auto"></div>
+    <section id="event" className="py-20 px-6 bg-[#fff8f4] relative">
+      <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#d8c3ae]/40 to-transparent"></div>
+
+      <div className="max-w-4xl mx-auto text-center relative z-10">
+        <h2 className="font-serif text-3xl md:text-4xl text-[#855300] mb-3">
+          Event Details
+        </h2>
+        
+        <div className="flex justify-center mb-12">
+          <div className="w-16 h-[0.5px] bg-[#d8c3ae]"></div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch pt-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-4 items-start mb-12">
           {/* Date Card */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="bg-brand-parchment rounded-2xl p-6 border border-brand-primary/10 flex flex-col items-center justify-between shadow-sm hover:shadow-md transition-all space-y-4"
-          >
-            <div className="w-16 h-16 rounded-full bg-brand-primary/5 flex items-center justify-center text-brand-primary">
-              <Calendar size={28} />
+          <div className="bg-[#fff1e5]/40 border border-[#faebde] rounded-3xl p-6 flex flex-col items-center space-y-4 hover:shadow-lg transition-all duration-300">
+            <div className="w-14 h-14 rounded-full bg-[#855300]/10 flex items-center justify-center text-[#855300]">
+              <Calendar className="w-6 h-6" />
             </div>
-            <div className="space-y-1">
-              <p className="font-sans text-xs font-semibold uppercase tracking-widest text-brand-secondary">Day &amp; Date</p>
-              <p className="font-serif text-xl font-bold text-brand-primary">{ceremony.day}</p>
-              <p className="font-serif text-lg text-brand-primary">{ceremony.date}</p>
+            <div>
+              <p className="font-sans text-xs uppercase tracking-[0.15em] text-[#524435]/70 font-semibold mb-1">
+                Day & Date
+              </p>
+              <p className="font-serif text-lg font-bold text-[#855300]">
+                Saturday
+              </p>
+              <p className="font-serif text-xl text-[#855300] font-bold">
+                8 August 2026
+              </p>
             </div>
-            <div className="w-full pt-2">
-              <button 
-                onClick={handleDownloadICS}
-                className="w-full inline-flex items-center justify-center gap-1.5 border border-brand-primary/20 hover:border-brand-primary/60 text-brand-primary text-xs font-semibold tracking-wider uppercase py-2 px-4 rounded-full bg-brand-surface-low hover:bg-brand-surface-high transition-colors cursor-pointer"
-              >
-                <CalendarPlus size={14} />
-                Unduh .ICS File
-              </button>
-            </div>
-          </motion.div>
+          </div>
 
           {/* Time Card */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="bg-brand-parchment rounded-2xl p-6 border border-brand-primary/10 flex flex-col items-center justify-between shadow-sm hover:shadow-md transition-all space-y-4"
-          >
-            <div className="w-16 h-16 rounded-full bg-brand-primary/5 flex items-center justify-center text-brand-primary">
-              <Clock size={28} />
+          <div className="bg-[#fff1e5]/40 border border-[#faebde] rounded-3xl p-6 flex flex-col items-center space-y-4 hover:shadow-lg transition-all duration-300">
+            <div className="w-14 h-14 rounded-full bg-[#855300]/10 flex items-center justify-center text-[#855300]">
+              <Clock className="w-6 h-6" />
             </div>
-            <div className="space-y-1">
-              <p className="font-sans text-xs font-semibold uppercase tracking-widest text-brand-secondary">Time</p>
-              <p className="font-serif text-xl font-bold text-brand-primary">Waktu</p>
-              <p className="font-serif text-lg text-brand-primary">{ceremony.time}</p>
+            <div>
+              <p className="font-sans text-xs uppercase tracking-[0.15em] text-[#524435]/70 font-semibold mb-1">
+                Time Block
+              </p>
+              <p className="font-serif text-lg font-bold text-[#855300]">
+                Waktu Indonesia Barat
+              </p>
+              <p className="font-serif text-xl text-[#855300] font-bold">
+                11.00 - 14.00 WIB
+              </p>
             </div>
-            <div className="w-full pt-2">
-              <a 
-                href={getGoogleCalendarUrl()}
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-1.5 border border-brand-primary/20 hover:border-brand-primary/60 text-brand-primary text-xs font-semibold tracking-wider uppercase py-2 px-4 rounded-full bg-brand-surface-low hover:bg-brand-surface-high transition-colors text-center"
-              >
-                <CalendarPlus size={14} />
-                Google Calendar
-              </a>
-            </div>
-          </motion.div>
+          </div>
 
           {/* Location Card */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="bg-brand-parchment rounded-2xl p-6 border border-brand-primary/10 flex flex-col items-center justify-between shadow-sm hover:shadow-md transition-all space-y-4 md:col-span-1"
+          <div className="bg-[#fff1e5]/40 border border-[#faebde] rounded-3xl p-6 flex flex-col items-center space-y-4 hover:shadow-lg transition-all duration-300">
+            <div className="w-14 h-14 rounded-full bg-[#855300]/10 flex items-center justify-center text-[#855300]">
+              <MapPin className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="font-sans text-xs uppercase tracking-[0.15em] text-[#524435]/70 font-semibold mb-1">
+                Celebration Venue
+              </p>
+              <p className="font-serif text-lg font-bold text-[#855300]">
+                Bumi Sangkuriang
+              </p>
+              <p className="font-sans text-sm text-[#524435] leading-relaxed">
+                Jl. Kiputih No. 24, Bandung
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Buttons */}
+        <div className="flex flex-wrap gap-4 justify-center items-center mt-8">
+          <button
+            onClick={() => setShowMap(!showMap)}
+            className="flex items-center gap-2 border border-[#855300] text-[#855300] px-6 py-2.5 rounded-full font-sans font-semibold text-sm hover:bg-[#855300] hover:text-white transition-all bg-white/40 backdrop-blur-sm shadow-sm cursor-pointer"
           >
-            <div className="w-16 h-16 rounded-full bg-brand-primary/5 flex items-center justify-center text-brand-primary">
-              <MapPin size={28} />
-            </div>
-            <div className="space-y-1">
-              <p className="font-sans text-xs font-semibold uppercase tracking-widest text-brand-secondary">Venue</p>
-              <p className="font-serif text-xl font-bold text-brand-primary">{ceremony.venue}</p>
-              <p className="text-sm text-brand-secondary">{ceremony.address}</p>
-            </div>
-            <div className="w-full pt-2">
-              <button 
-                onClick={handleCopyAddress}
-                className="w-full inline-flex items-center justify-center gap-1.5 border border-brand-primary/20 hover:border-brand-primary/60 text-brand-primary text-xs font-semibold tracking-wider uppercase py-2 px-4 rounded-full bg-brand-surface-low hover:bg-brand-surface-high transition-colors cursor-pointer"
+            <Map className="w-4 h-4" />
+            {showMap ? 'Hide Map' : 'View Map'}
+          </button>
+
+          <a
+            href={googleCalendarUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 border border-[#855300] text-[#855300] px-6 py-2.5 rounded-full font-sans font-semibold text-sm hover:bg-[#855300] hover:text-white transition-all bg-white/40 backdrop-blur-sm shadow-sm"
+          >
+            <Calendar className="w-4 h-4" />
+            Add to Calendar
+          </a>
+
+          <button
+            onClick={copyAddress}
+            className="flex items-center gap-2 border border-[#855300] text-[#855300] px-6 py-2.5 rounded-full font-sans font-semibold text-sm hover:bg-[#855300] hover:text-white transition-all bg-white/40 backdrop-blur-sm shadow-sm cursor-pointer"
+          >
+            {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+            {copied ? 'Copied!' : 'Copy Address'}
+          </button>
+        </div>
+
+        {/* Embedded Map Panel */}
+        {showMap && (
+          <div className="mt-8 rounded-2xl overflow-hidden border border-[#d8c3ae]/40 shadow-xl max-w-2xl mx-auto transition-all duration-500">
+            <iframe
+              src={mapEmbedUrl}
+              width="100%"
+              height="350"
+              style={{ border: 0 }}
+              allowFullScreen={true}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              title="Bumi Sangkuriang Map"
+              className="w-full"
+            ></iframe>
+            <div className="bg-[#fff1e5] p-3 text-center border-t border-[#d8c3ae]/40">
+              <a
+                href={mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#855300] hover:underline"
               >
-                {isCopied ? <Check size={14} /> : <Share2 size={14} />}
-                {isCopied ? 'Salin Berhasil' : 'Salin Alamat'}
-              </button>
+                Open in Google Maps App
+                <ExternalLink className="w-3 h-3" />
+              </a>
             </div>
-          </motion.div>
-        </div>
-
-        {/* View Map Action Button */}
-        <div className="pt-4">
-          <motion.button 
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => setIsMapOpen(true)}
-            className="inline-flex items-center gap-2 border border-brand-primary text-brand-primary hover:text-brand-parchment hover:bg-brand-primary px-8 py-3 rounded-full font-sans font-semibold tracking-wider uppercase text-sm transition-all shadow-sm cursor-pointer"
-          >
-            <Map size={16} />
-            Buka Peta Lokasi (Map)
-          </motion.button>
-        </div>
-      </div>
-
-      {/* Google Maps Modal dialog */}
-      <AnimatePresence>
-        {isMapOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            {/* Modal backdrop overlay */}
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsMapOpen(false)}
-              className="absolute inset-0 bg-brand-on-surface/60 backdrop-blur-sm"
-            />
-
-            {/* Modal content frame */}
-            <motion.div 
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-brand-parchment rounded-2xl border border-brand-primary/20 overflow-hidden w-full max-w-2xl shadow-2xl relative z-10 flex flex-col"
-            >
-              <div className="p-4 bg-brand-surface-high border-b border-brand-primary/10 flex justify-between items-center">
-                <div className="text-left">
-                  <h3 className="font-serif text-lg font-bold text-brand-primary">{ceremony.venue}</h3>
-                  <p className="text-xs text-brand-secondary">{ceremony.address}</p>
-                </div>
-                <button 
-                  onClick={() => setIsMapOpen(false)}
-                  className="p-1 rounded-full hover:bg-brand-primary/10 text-brand-primary transition-colors cursor-pointer"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-
-              {/* Iframe wrapper */}
-              <div className="w-full aspect-[16/9] md:aspect-[21/9] min-h-[300px] bg-brand-surface-low relative">
-                <iframe 
-                  src={ceremony.mapsIframeUrl}
-                  width="100%" 
-                  height="100%" 
-                  style={{ border: 0 }} 
-                  allowFullScreen={false}
-                  loading="lazy" 
-                  referrerPolicy="no-referrer-when-downgrade"
-                  title="Gedung Harmoni Abadi Map"
-                  className="absolute inset-0 w-full h-full"
-                />
-              </div>
-
-              {/* Action Footer */}
-              <div className="p-4 bg-brand-surface-high border-t border-brand-primary/10 flex flex-col sm:flex-row justify-between items-center gap-3">
-                <span className="text-xs text-brand-secondary">Kota Bandung, Jawa Barat, Indonesia</span>
-                <a 
-                  href={ceremony.mapsUrl} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="gold-button-gradient text-brand-parchment px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase hover:shadow-lg transition-all"
-                >
-                  Buka di Google Maps
-                </a>
-              </div>
-            </motion.div>
           </div>
         )}
-      </AnimatePresence>
+      </div>
     </section>
   );
 }
